@@ -24,3 +24,13 @@ pub fn channel_meta_json() -> String {
 pub fn channel_url() -> String {
     seckoohtv_core::CHANNEL_URL.to_string()
 }
+
+#[wasm_bindgen]
+pub fn categories_json() -> String {
+    seckoohtv_core::categories_json()
+}
+
+#[wasm_bindgen]
+pub fn viewport_tier(width: u32) -> String {
+    seckoohtv_core::viewport_tier(width).to_string()
+}

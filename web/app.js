@@ -1,28 +1,6 @@
-const FALLBACK_VIDEOS = [
-  { id: 1, video_id: "boTP02PzJ74", title: "♾️ [NA PVP HORDE] - TAUREN DROOD ALT LEVELING MOOMOO ZE MILK HARVESTER !S", category: "NA PvP Horde", published: "2026-12-21", duration_mins: 160, summary: "NA PvP Horde Tauren Druid alt leveling stream with Moomoo ze Milk Harvester." },
-  { id: 2, video_id: "dXao18B1ofs", title: "♾️ [NA PVP HORDE] - MOOMOO THE DROOD !s", category: "NA PvP Horde", published: "2026-12-19", duration_mins: 145, summary: "Horde PvP leveling and dungeon runs on Moomoo the Drood." },
-  { id: 3, video_id: "sibMOBULEYQ", title: "♾️ [NA PVP HORDE] - MOOMOO IS RISING FROM ASHES AGAIN !s", category: "NA PvP Horde", published: "2026-12-17", duration_mins: 150, summary: "Moomoo rises from the ashes on NA PvP Horde." },
-  { id: 4, video_id: "KSZogKDeUDY", title: "INNOCENT HUNTER TAUREN GETS ACCUSED OF PULLING MOB #worldofwarcraft", category: "WoW Forever Shorts", published: "2026-12-13", duration_mins: 1, summary: "81k+ view highlight: innocent Tauren hunter accused of pulling the mob." },
-  { id: 5, video_id: "h-xbxWWG53w", title: "FIRST WOW FOREVER RAID... #wowforever", category: "WoW Forever Shorts", published: "2026-12-15", duration_mins: 1, summary: "65k+ view highlight from Charlyne's first WoW Forever raid." },
-  { id: 6, video_id: "XgOF07piD4o", title: "THE IRS FOUND ME IN WOW FOREVER... #wowforever", category: "WoW Forever Shorts", published: "2026-12-14", duration_mins: 1, summary: "61k+ view WoW Forever comedy clip with the in-game tax collector." },
-  { id: 7, video_id: "5jyhtYJkVYo", title: "I'M NOT A GNOME , I'M A HUMAN !!! #worldofwarcraftforever", category: "WoW Forever Shorts", published: "2026-12-16", duration_mins: 1, summary: "46k+ view clip defending human pride in World of Warcraft." },
-  { id: 8, video_id: "nVPvppOjGnw", title: "♾️ [EUW PVP ALLIANCE] - Can you help me chose what to play :D? !s", category: "EUW PvP Alliance", published: "2026-12-14", duration_mins: 135, summary: "EUW PvP Alliance stream picking the next class together with chat." },
-];
-
-const FALLBACK_CHALLENGES = [
-  "Roll a Tauren Druid on NA PvP Horde and survive 3 world PvP ambushes without fleeing",
-  "Enter a WoW Forever raid without accidentally pulling extra mobs (chat is watching!)",
-  "Pay the in-game tax collector in gold before the IRS finds your alt",
-  "Defend your Human character's honor when chat calls you a Gnome",
-  "Let Twitch chat pick your EUW PvP Alliance alt's class and spec for the night",
-  "Clear a dungeon with zero wipes while answering every business & lore yap in chat",
-  "Farm 100 milk stacks on Moomoo ze Milk Harvester before logging off",
-  "Queue up a 2-hour Horde VOD and drop a clip in Discord for the community",
-];
-
-let wasm = null;
 const badge = document.getElementById("wasm-badge");
 
+let wasm;
 try {
   wasm = await import("./pkg/seckoohtv_wasm.js");
   await wasm.default();
@@ -31,43 +9,21 @@ try {
     badge.classList.add("active");
   }
 } catch (err) {
-  console.info("WASM unavailable locally, using JS fallback:", err.message);
-  wasm = null;
-  if (badge) badge.textContent = "JS Fallback Mode";
+  console.error("Rust + WASM bundle failed to load:", err);
+  if (badge) badge.textContent = "WASM Required";
+  throw err;
 }
 
-const getVideos = (category, query) => {
-  if (wasm) return JSON.parse(wasm.videos_json(category, query));
-  const q = query.trim().toLowerCase();
-  return FALLBACK_VIDEOS.filter((v) => {
-    const catOk = category === "All" || v.category === category;
-    if (!catOk) return false;
-    if (!q) return true;
-    return (
-      v.title.toLowerCase().includes(q) ||
-      v.category.toLowerCase().includes(q) ||
-      v.summary.toLowerCase().includes(q)
-    );
-  });
+const syncScreenTier = () => {
+  document.documentElement.dataset.screen = wasm.viewport_tier(window.innerWidth);
 };
+syncScreenTier();
+window.addEventListener("resize", syncScreenTier);
 
-const getWatchlistSummary = (ids) => {
-  if (wasm) return JSON.parse(wasm.watchlist_summary_json(ids.join(",")));
-  const uniq = [...new Set(ids)].filter((id) => FALLBACK_VIDEOS.some((v) => v.id === id));
-  const total_mins = uniq.reduce(
-    (sum, id) => sum + (FALLBACK_VIDEOS.find((v) => v.id === id)?.duration_mins || 0),
-    0
-  );
-  return { count: uniq.length, total_mins };
-};
-
-const getChallenge = (seed) =>
-  wasm ? wasm.alt_challenge(seed) : FALLBACK_CHALLENGES[seed % FALLBACK_CHALLENGES.length];
-
+const CATEGORIES = JSON.parse(wasm.categories_json());
 const STORAGE_KEY = "seckoohtv_watchlist_v1";
-const CATEGORIES = ["All", "NA PvP Horde", "WoW Forever Shorts", "EUW PvP Alliance"];
 
-let currentCategory = "All";
+let currentCategory = CATEGORIES[0] || "All";
 let currentQuery = "";
 let challengeSeed = Math.floor(Date.now() / 86400000);
 let watchlist = [];
@@ -97,7 +53,7 @@ function saveWatchlist() {
 }
 
 function updateWatchlistBar() {
-  const { count, total_mins } = getWatchlistSummary(watchlist);
+  const { count, total_mins } = JSON.parse(wasm.watchlist_summary_json(watchlist.join(",")));
   if (countEl) countEl.textContent = String(count);
   if (minsEl) minsEl.textContent = String(total_mins);
 }
@@ -123,7 +79,7 @@ function renderTabs() {
 
 function renderVideos() {
   if (!gridEl) return;
-  const videos = getVideos(currentCategory, currentQuery);
+  const videos = JSON.parse(wasm.videos_json(currentCategory, currentQuery));
   if (videos.length === 0) {
     const empty = document.createElement("p");
     empty.className = "section-sub";
@@ -184,11 +140,9 @@ function renderVideos() {
       pickBtn.className = `pick-btn${inList ? " picked" : ""}`;
       pickBtn.textContent = inList ? "In Queue ✓" : "+ Queue";
       pickBtn.onclick = () => {
-        if (watchlist.includes(v.id)) {
-          watchlist = watchlist.filter((id) => id !== v.id);
-        } else {
-          watchlist = [...watchlist, v.id];
-        }
+        watchlist = watchlist.includes(v.id)
+          ? watchlist.filter((id) => id !== v.id)
+          : [...watchlist, v.id];
         saveWatchlist();
         updateWatchlistBar();
         renderVideos();
@@ -219,10 +173,10 @@ if (clearBtn) {
 }
 
 if (rollBtn && challengeEl) {
-  challengeEl.textContent = getChallenge(challengeSeed);
+  challengeEl.textContent = wasm.alt_challenge(challengeSeed);
   rollBtn.onclick = () => {
     challengeSeed += 1;
-    challengeEl.textContent = getChallenge(challengeSeed);
+    challengeEl.textContent = wasm.alt_challenge(challengeSeed);
   };
 }
 
