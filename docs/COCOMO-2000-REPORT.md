@@ -76,3 +76,36 @@ Post-Architecture equations (Boehm et al., 2000): `E = 2.94 · K^E_exp · EAF`, 
 | COCOMO II.2000 AI-Tools (3.14 mo, full 2 laptops) | $26 / 2,216 | $82 / 6,980 | **$108** | **9,196** | **137x** | **61x** | 98.36% |
 | COCOMO II.2000 Classical (3.99 mo, full 2 laptops) | $26 / 2,216 | $104 / 8,868 | **$130** | **11,084** | **114x** | **51x** | 98.02% |
 | Full 100% CapEx Upper Bound (7.4% of $941 / 80,000 INR) | $26 / 2,216 | $70 / 5,909 | **$96** | **8,124** | **155x** | **69x** | 98.55% |
+
+<!-- BEGIN_BRAIN_DATA_ADDENDUM -->
+
+---
+
+## Antigravity Brain Data & AI Session Telemetry (`COCOMO II.2000 AI-Tools Calibrated Addendum`)
+
+> Measured from `/home/userland/.gemini/antigravity-cli/brain` across **2** attributed AI session(s) and enriched via `gh` for `cyberia-org/seckoohtv`.
+
+| Metric | Value |
+| :--- | ---: |
+| **GitHub Repository (`gh`)** | [`cyberia-org/seckoohtv`](https://github.com/cyberia-org/seckoohtv) (Public, `194 KB` on GitHub) |
+| **Primary Language (`gh`)** | `HTML` |
+| **Attributed AI Sessions** | **2** |
+| **Deduplicated Brain Data** | **1.08 MB** (`1,101.6 KB`) |
+| **Raw Brain On-Disk Footprint** | 1.39 MB (`1,420.2 KB`) |
+| **Estimated AI Tokens (`chars / 4`)** | **18,218** tokens |
+| **Recorded Tool Calls** | 0 |
+| **Brain Density (`KB / Code SLOC`)** | `1.12 KB/SLOC` (`18.5 tokens/SLOC`) |
+| **Brain-to-GitHub Repo Size Ratio** | `5.68x` |
+| **COCOMO II.2000 AI-Tools Calibrated Cost** | **$6,711** (`5,70,437 INR`, `0.60 PM`) |
+| **Brain-Weighted Pro LLM Allocation (1.26% share)** | **$4** (`379 INR`) |
+
+### Brain Data Category Breakdown (Deduplicated)
+
+| Brain Category | Size (KB) | Size (MB) | Share |
+| :--- | ---: | ---: | ---: |
+| Transcripts (`transcript_full.jsonl`) | 160.0 KB | 0.16 MB | 14.5% |
+| Steps, Tasks & Messages | 86.1 KB | 0.08 MB | 7.8% |
+| Scratch Scripts (`scratch/`) | 126.6 KB | 0.12 MB | 11.5% |
+| Artifacts & Media (`.md`, `.png`, `.jpg`) | 728.9 KB | 0.71 MB | 66.2% |
+
+<!-- END_BRAIN_DATA_ADDENDUM -->
